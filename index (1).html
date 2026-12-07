@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#131314" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruta Bíblica" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Ruta Bíblica Cronológica</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23131314'/%3E%3Cpath d='M32 14L36.5 27.5L50 32L36.5 36.5L32 50L27.5 36.5L14 32L27.5 27.5Z' fill='%23a8c7fa'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #131314;
+      --surface: #1e1f20;
+      --surface-hover: #282a2c;
+      --surface-elevated: #282a2c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #e3e3e3;
+      --text-secondary: #9aa0a6;
+      --text-muted: #757a80;
+      --accent: #a8c7fa;
+      --accent-soft: rgba(168, 199, 250, 0.14);
+      --accent-text: #062e6f;
+      --ctx-bg: rgba(197, 138, 249, 0.14);
+      --ctx-text: #d7aefb;
+      --success: #81c995;
+      --success-soft: rgba(129, 201, 149, 0.14);
+      --danger: #f28b82;
+      --gradient: linear-gradient(135deg, #4285f4 0%, #9b72cb 100%);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --transition: 0.22s cubic-bezier(0.2, 0, 0, 1);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg: #ffffff;
+      --surface: #f0f4f9;
+      --surface-hover: #e6ecf5;
+      --surface-elevated: #ffffff;
+      --border: rgba(0, 0, 0, 0.07);
+      --border-strong: rgba(0, 0, 0, 0.13);
+      --text: #1f1f1f;
+      --text-secondary: #5f6368;
+      --text-muted: #80868b;
+      --accent: #1a73e8;
+      --accent-soft: rgba(26, 115, 232, 0.1);
+      --accent-text: #ffffff;
+      --ctx-bg: rgba(132, 48, 206, 0.1);
+      --ctx-text: #7627bb;
+      --success: #188038;
+      --success-soft: rgba(24, 128, 56, 0.1);
+      --danger: #d93025;
+      --gradient: linear-gradient(135deg, #1a73e8 0%, #8430ce 100%);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 300;
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: max(16px, env(safe-area-inset-top)) 16px 80px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-sparkle {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      height: 36px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform 0.12s ease;
+    }
+
+    .icon-btn.square {
+      width: 36px;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active-ctx {
+      background: var(--ctx-bg);
+      color: var(--ctx-text);
+      border-color: transparent;
+    }
+
+    /* Verse Header */
+    .verse-banner {
+      padding: 4px 4px 20px;
+    }
+
+    .verse-text {
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      font-size: 19px;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+
+    .verse-ref {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+    }
+
+    /* Hero Current Reading Card */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+    }
+
+    .ring-svg {
+      width: 72px;
+      height: 72px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 6;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#geminiGrad);
+      stroke-width: 6;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .ring-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-stats {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .pill-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill-mini.ctx {
+      background: var(--ctx-bg);
+      color: var(--ctx-text);
+    }
+
+    .pill-mini.date-pill {
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .hero-next-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 2px 0 4px;
+      color: var(--text);
+    }
+
+    .hero-next-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-chapters {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .hero-chapters strong {
+      color: var(--text);
+    }
+
+    .hero-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: var(--radius-pill);
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity var(--transition), transform 0.12s ease;
+    }
+
+    .btn-primary.sm {
+      padding: 7px 14px;
+      font-size: 12.5px;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .btn-ghost.sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    /* Horizontal Visual Timeline Pills */
+    .timeline-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 14px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .timeline-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .phase-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .phase-chip:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .phase-chip.done {
+      border-color: var(--success-soft);
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .phase-chip.current {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .phase-chip.current .chip-dot {
+      background: var(--accent);
+    }
+
+    .phase-chip.done .chip-dot {
+      background: var(--success);
+    }
+
+    /* Phase Accordions */
+    .phases-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .phase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .phase-card.open {
+      border-color: var(--border-strong);
+    }
+
+    .phase-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .phase-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .phase-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .phase-card.all-done .phase-num {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: transparent;
+    }
+
+    .phase-titles {
+      min-width: 0;
+    }
+
+    .phase-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .phase-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .phase-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .phase-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .chevron {
+      color: var(--text-secondary);
+      transition: transform var(--transition);
+    }
+
+    .phase-card.open .chevron {
+      transform: rotate(180deg);
+    }
+
+    .phase-body {
+      display: none;
+      padding: 0 14px 16px;
+    }
+
+    .phase-card.open .phase-body {
+      display: block;
+    }
+
+    /* Micro Context Capsule */
+    .context-capsule {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin: 0 4px 12px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .context-capsule-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .empire-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* Reading Items */
+    .items-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .reading-item {
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .reading-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .reading-item.is-next {
+      background: var(--accent-soft);
+      border-color: rgba(168, 199, 250, 0.25);
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 7px;
+      border: 2px solid var(--text-muted);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: all 0.18s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .reading-item.checked .check-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: #0b1f10;
+    }
+
+    .item-content {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .item-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      transition: color var(--transition);
+    }
+
+    .reading-item.checked .item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .ch-badge {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+    }
+
+    .item-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .reading-item.checked .item-sub {
+      color: var(--text-muted);
+    }
+
+    .item-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .meta-chip.note-chip {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
+    .note-trigger {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .note-trigger:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .note-trigger.has-data {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Expandable Details Drawer (Dates + Notes) */
+    .detail-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      margin-left: 34px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .detail-box.open {
+      display: block;
+    }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .today-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .date-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .date-input:focus {
+      border-color: var(--accent);
+    }
+
+    .note-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .note-textarea {
+      width: 100%;
+      min-height: 76px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .note-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .note-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .save-status {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+
+    .save-status.saved {
+      color: var(--success);
+    }
+
+    .save-status.dirty {
+      color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 14px;
+    }
+
+    .sync-code {
+      width: 100%;
+      height: 84px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      resize: none;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .modal-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(242, 139, 130, 0.35);
+      border-radius: var(--radius-pill);
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 28px;
+    }
+
+    @media (max-width: 480px) {
+      .verse-text { font-size: 17px; }
+      .hero-top { gap: 14px; }
+      .hero-next-title { font-size: 15.5px; }
+      .detail-box { margin-left: 0; }
+      .dates-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-sparkle" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/>
+          </svg>
+        </div>
+        <span class="brand-title">Ruta Bíblica</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn active-ctx" id="btn-toggle-ctx" title="Mostrar u ocultar libros deuterocanónicos [Contexto]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Contexto</span>
+        </button>
+        <button class="icon-btn square" id="btn-sync" title="Sincronizar o respaldar progreso" aria-label="Sincronizar progreso">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
+        <button class="icon-btn square" id="btn-theme" title="Cambiar modo claro/oscuro" aria-label="Cambiar tema">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg id="icon-moon" style="display:none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Juan 17:3 Header -->
+    <section class="verse-banner" aria-label="Versículo lema">
+      <p class="verse-text">“Y esta es la vida eterna: que te conozcan a ti, el único Dios verdadero, y a Jesucristo, a quien has enviado.”</p>
+      <span class="verse-ref">Juan 17:3</span>
+    </section>
+
+    <!-- Hero Current Reading Card -->
+    <section class="hero-card" id="hero-card">
+      <div class="hero-top">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 72 72">
+            <defs>
+              <linearGradient id="geminiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4285f4" />
+                <stop offset="100%" stop-color="#9b72cb" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-bg" cx="36" cy="36" r="30" />
+            <circle class="ring-progress" id="ring-progress" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="188.5" />
+          </svg>
+          <div class="ring-pct" id="ring-pct">0%</div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-kicker" id="hero-kicker"></div>
+          <h2 class="hero-next-title" id="hero-next-title">Cargando...</h2>
+          <p class="hero-next-sub" id="hero-next-sub"></p>
+        </div>
+      </div>
+      <div class="hero-footer">
+        <div class="hero-chapters" id="hero-chapters"><strong>0</strong> / 1,326 cap.</div>
+        <div class="hero-btns" id="hero-btns">
+          <button class="btn-ghost" id="btn-start-today" style="display:none">Empecé hoy</button>
+          <button class="btn-ghost" id="btn-jump-next">Ver en lista</button>
+          <button class="btn-primary" id="btn-mark-next">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Leído</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visual Phase Strip -->
+    <nav class="timeline-strip" id="timeline-strip" aria-label="Fases del plan"></nav>
+
+    <!-- Phases List -->
+    <main class="phases-list" id="phases-list"></main>
+
+    <p class="footer-note">Progreso, fechas y notas guardados en este dispositivo · Sin distracciones</p>
+  </div>
+
+  <!-- Sync / Backup Modal -->
+  <div class="modal-backdrop" id="sync-modal" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="sync-modal-title">Sincronizar progreso</h3>
+        <button class="icon-btn square" id="btn-close-modal" aria-label="Cerrar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc">Copia este código para llevar tu avance, fechas y notas a otro dispositivo, o pega un código previo aquí abajo.</p>
+      <textarea class="sync-code" id="sync-textarea" spellcheck="false" placeholder="Pega aquí tu código de respaldo..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-primary" id="btn-copy-code">Copiar código</button>
+        <button class="btn-ghost" id="btn-import-code">Restaurar código</button>
+        <button class="btn-ghost" id="btn-download-json">Descargar .json</button>
+      </div>
+      <div class="modal-divider"></div>
+      <button class="btn-danger" id="btn-reset-all">Reiniciar todo el progreso</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const PHASES = [{"id": "fase-1", "num": 1, "short": "Orígenes", "title": "Fase 1: Orígenes y Patriarcas", "dates": "c. ? – 1800 a.C.", "empire": "Mesopotamia y Egipto", "context": "Desde la creación hasta el descenso de la familia de Jacob a Egipto. Sin templo ni ley escrita aún: Dios se revela directamente a los patriarcas mediante pactos personales.", "items": [{"id": "f1-1", "title": "Génesis 1–11", "ch": 11, "sub": "Creación, Caída, Diluvio y Torre de Babel.", "ctx": false}, {"id": "f1-2", "title": "Job 1–21", "ch": 21, "sub": "Era patriarcal (pre-Moisés): prueba de Job y primeros discursos.", "ctx": false}, {"id": "f1-3", "title": "Job 22–42", "ch": 21, "sub": "Últimos debates, respuesta de Dios desde la tormenta y restauración.", "ctx": false}, {"id": "f1-4", "title": "Génesis 12–25", "ch": 14, "sub": "Llamado de Abraham, pacto y nacimiento de Isaac.", "ctx": false}, {"id": "f1-5", "title": "Génesis 26–36", "ch": 11, "sub": "Isaac, Jacob (Israel) y el origen de las 12 tribus.", "ctx": false}, {"id": "f1-6", "title": "Génesis 37–50", "ch": 14, "sub": "José en Egipto: providencia divina y preservación de Israel.", "ctx": false}]}, {"id": "fase-2", "num": 2, "short": "Éxodo y Jueces", "title": "Fase 2: Éxodo, Ley y Jueces", "dates": "c. 1446 – 1050 a.C.", "empire": "Egipto → Canaán", "context": "Israel pasa de esclavo en Egipto a nación teocrática bajo la Ley del Sinaí. Tras conquistar Canaán con Josué, vive siglos de ciclos de apostasía y liberación bajo los Jueces.", "items": [{"id": "f2-1", "title": "Éxodo 1–18", "ch": 18, "sub": "Esclavitud, plagas, Pascua, cruce del Mar Rojo y camino al Sinaí.", "ctx": false}, {"id": "f2-2", "title": "Éxodo 19–40", "ch": 22, "sub": "Pacto en el Sinaí, Diez Mandamientos y construcción del Tabernáculo.", "ctx": false}, {"id": "f2-3", "title": "Levítico 1–15", "ch": 15, "sub": "Sacrificios, sacerdocio y leyes de pureza (al pie del Sinaí).", "ctx": false}, {"id": "f2-4", "title": "Levítico 16–27", "ch": 12, "sub": "Día de la Expiación, código de santidad y fiestas solemnes.", "ctx": false}, {"id": "f2-5", "title": "Números 1–19", "ch": 19, "sub": "Censo, rebelión en Cades-Barnea y juicio de 40 años en el desierto.", "ctx": false}, {"id": "f2-6", "title": "Números 20–36 + Salmo 90", "ch": 18, "sub": "Nueva generación hacia Moab y el Salmo 90 (oración de Moisés).", "ctx": false}, {"id": "f2-7", "title": "Deuteronomio 1–18", "ch": 18, "sub": "Primeros discursos de Moisés: repaso histórico y el Shemá.", "ctx": false}, {"id": "f2-8", "title": "Deuteronomio 19–34", "ch": 16, "sub": "Bendiciones, maldiciones, cántico y muerte de Moisés.", "ctx": false}, {"id": "f2-9", "title": "Josué 1–12", "ch": 12, "sub": "Cruce del Jordán, caída de Jericó y campañas de conquista.", "ctx": false}, {"id": "f2-10", "title": "Josué 13–24", "ch": 12, "sub": "Reparto de la tierra por tribus y renovación del pacto.", "ctx": false}, {"id": "f2-11", "title": "Jueces 1–16", "ch": 16, "sub": "Débora, Gedeón, Jefté y Sansón: ciclos de infidelidad y rescate.", "ctx": false}, {"id": "f2-12", "title": "Rut 1–4", "ch": 4, "sub": "Contraste luminoso de lealtad en plena época de los jueces.", "ctx": false}, {"id": "f2-13", "title": "Jueces 17–21", "ch": 5, "sub": "Apéndices de anarquía: 'No había rey en Israel'.", "ctx": false}]}, {"id": "fase-3", "num": 3, "short": "Reino Unido", "title": "Fase 3: El Reino Unido, Salmos y Sapienciales", "dates": "c. 1050 – 931 a.C.", "empire": "Monarquía Unida de Israel", "context": "Edad de oro de Israel bajo Saúl, David y Salomón. Reyes y Crónicas se leen en paralelo, intercalando los Salmos de David y los libros sapienciales según las tres etapas de la vida de Salomón.", "items": [{"id": "f3-1", "title": "1 Samuel 1–18", "ch": 18, "sub": "Samuel, coronación de Saúl, unción de David y victoria sobre Goliat.", "ctx": false}, {"id": "f3-2", "title": "1 Samuel 19–24 + Salmos de huida (59, 56, 34, 142, 52, 54, 57, 63)", "ch": 14, "sub": "Persecución de Saúl: cada salmo nace en una cueva o fuga específica.", "ctx": false}, {"id": "f3-3", "title": "1 Samuel 25–31 + 1 Crónicas 1–10 + Salmo 7", "ch": 18, "sub": "Genealogías base de Israel y trágica muerte de Saúl.", "ctx": false}, {"id": "f3-4", "title": "2 Samuel 1–10 + 1 Crónicas 11–19 + Salmo 60", "ch": 20, "sub": "David rey en Jerusalén, traslado del Arca y pacto davídico.", "ctx": false}, {"id": "f3-5", "title": "2 Samuel 11–18 + 1 Crónicas 20 + Salmos 51 y 3", "ch": 11, "sub": "Pecado con Betsabé (Salmo 51) y rebelión de Absalón (Salmo 3).", "ctx": false}, {"id": "f3-6", "title": "2 Samuel 19–24 + 1 Crónicas 21–29 + Salmos 18 y 30", "ch": 17, "sub": "Últimos años de David, censo y preparativos detallados del Templo.", "ctx": false}, {"id": "f3-7", "title": "Salmos davídicos (Bloque 1): Sal 1–2, 4–6, 8–17, 19–29", "ch": 26, "sub": "Adoración, confianza y salmos mesiánicos del reinado de David.", "ctx": false}, {"id": "f3-8", "title": "Salmos davídicos y de Coré (Bloque 2): Sal 31–33, 35–50, 53, 55, 58", "ch": 22, "sub": "Lamentos, sabiduría y liturgia del Tabernáculo.", "ctx": false}, {"id": "f3-9", "title": "Salmos de David y Asaf (Bloque 3): Sal 61–62, 64–71, 73, 75–78, 80–89", "ch": 25, "sub": "Cierre de los libros II y III del Salterio (Sal 74 y 79 van en el 586 a.C.).", "ctx": false}, {"id": "f3-10", "title": "Salomón (Juventud): 1 Reyes 1–4 + 2 Crónicas 1 + Salmo 72", "ch": 6, "sub": "Ascenso al trono, petición de sabiduría y oración por un reino justo.", "ctx": false}, {"id": "f3-11", "title": "Cantar de los Cantares 1–8", "ch": 8, "sub": "Tradición judía (Midrash): poesía del amor en la juventud de Salomón.", "ctx": false}, {"id": "f3-12", "title": "Salomón (Madurez): 1 Reyes 5–10 + 2 Crónicas 2–9 + Salmo 127", "ch": 15, "sub": "Construcción del Primer Templo, esplendor y visita de la Reina de Saba.", "ctx": false}, {"id": "f3-13", "title": "Proverbios 1–15", "ch": 15, "sub": "Sabiduría práctica para gobernar y vivir en temor de Dios.", "ctx": false}, {"id": "f3-14", "title": "Proverbios 16–31", "ch": 16, "sub": "Máximas reales, palabras de Agur y el rey Lemuel.", "ctx": false}, {"id": "f3-15", "title": "Salomón (Vejez): 1 Reyes 11 + Eclesiastés 1–12", "ch": 13, "sub": "Declive espiritual y balance final sobre el sentido de la vida 'bajo el sol'.", "ctx": false}]}, {"id": "fase-4", "num": 4, "short": "Reino Dividido", "title": "Fase 4: Reino Dividido y Profetas", "dates": "c. 931 – 586 a.C.", "empire": "Asiria → Babilonia", "context": "El reino se fractura en Israel (Norte) y Judá (Sur). Sigue el orden de los reyes integrando la cronología rabínica clásica (Seder Olam Rabbah) para Abdías, Joel y Jonás, hasta la caída de ambos reinos.", "items": [{"id": "f4-1", "title": "1 Reyes 12–22 + 2 Crónicas 10–20 + Abdías", "ch": 23, "sub": "Cisma, Elías en el Carmelo y Abdías (tradición judía: era de Acab).", "ctx": false}, {"id": "f4-2", "title": "2 Reyes 1–14 + 2 Crónicas 21–25 + Joel + Jonás", "ch": 26, "sub": "Eliseo, Joás (Joel) y Jeroboam II (Jonás enviado a Nínive).", "ctx": false}, {"id": "f4-3", "title": "2 Reyes 15–17 + 2 Crónicas 26–28 + Amós + Oseas", "ch": 29, "sub": "Últimos profetas del Norte y caída de Israel ante Asiria (722 a.C.).", "ctx": false}, {"id": "f4-4", "title": "Tobías 1–14", "ch": 14, "sub": "Relato judío ambientado en la deportación asiria tras el 722 a.C.", "ctx": true}, {"id": "f4-5", "title": "2 Reyes 18–20 + 2 Crónicas 29–32 + Miqueas", "ch": 14, "sub": "Reforma de Ezequías, asedio de Senaquerib y profecía de Miqueas.", "ctx": false}, {"id": "f4-6", "title": "Isaías 1–39", "ch": 39, "sub": "Libro del Juicio: santidad de Dios, Emanuel y crisis asiria.", "ctx": false}, {"id": "f4-7", "title": "Isaías 40–66", "ch": 27, "sub": "Libro de la Consolación: el Siervo Sufriente y la nueva creación.", "ctx": false}, {"id": "f4-8", "title": "2 Reyes 21–23 + 2 Crónicas 33–35 + Nahúm + Sofonías + Habacuc", "ch": 15, "sub": "Manasés, reforma de Josías, caída de Nínive y avance babilonio.", "ctx": false}, {"id": "f4-9", "title": "Judit 1–16", "ch": 16, "sub": "Narrativa didáctica ambientada en las invasiones mesopotámicas.", "ctx": true}, {"id": "f4-10", "title": "2 Reyes 24–25 + 2 Crónicas 36 + Jeremías 1–29", "ch": 32, "sub": "Advertencias finales de Jeremías y primeras deportaciones.", "ctx": false}, {"id": "f4-11", "title": "Jeremías 30–52 + Lamentaciones 1–5 + Salmos 74 y 79", "ch": 30, "sub": "Caída de Jerusalén (586 a.C.), Nuevo Pacto y lamento por el Templo incendiado.", "ctx": false}]}, {"id": "fase-5", "num": 5, "short": "Exilio y Retorno", "title": "Fase 5: El Exilio y el Retorno", "dates": "c. 605 – 430 a.C.", "empire": "Babilonia → Persia", "context": "70 años de cautiverio en Babilonia purifican a Israel de la idolatría. Luego Ciro de Persia permite el regreso en oleadas para reconstruir el Segundo Templo y los muros de Jerusalén.", "items": [{"id": "f5-1", "title": "Ezequiel 1–24", "ch": 24, "sub": "Visión de la gloria de Dios saliendo del Templo desde Babilonia.", "ctx": false}, {"id": "f5-2", "title": "Ezequiel 25–48", "ch": 24, "sub": "Huesos secos, promesa de restauración y visión del nuevo Templo.", "ctx": false}, {"id": "f5-3", "title": "Daniel 1–12 + Salmo 137", "ch": 13, "sub": "Fidelidad en cortes paganas, profecías de imperios y llanto junto a los ríos.", "ctx": false}, {"id": "f5-4", "title": "Baruc 1–6", "ch": 6, "sub": "Reflexión de arrepentimiento en el exilio (atribuido al escriba de Jeremías).", "ctx": true}, {"id": "f5-5", "title": "Esdras 1–6 + Hageo + Zacarías", "ch": 22, "sub": "Decreto de Ciro, primer retorno y reconstrucción del Segundo Templo.", "ctx": false}, {"id": "f5-6", "title": "Ester 1–10", "ch": 10, "sub": "Ocurre en Susa (Persia) entre Esdras 6 y Esdras 7 bajo Asuero/Jerjes.", "ctx": false}, {"id": "f5-7", "title": "Esdras 7–10 + Nehemías 1–13", "ch": 17, "sub": "Reforma espiritual con Esdras y reconstrucción de los muros con Nehemías.", "ctx": false}, {"id": "f5-8", "title": "Salmos post-exílicos (Bloque 1): Sal 91–119", "ch": 29, "sub": "Reinado de Dios, himnos Hallel y el gran acróstico de la Ley (Sal 119).", "ctx": false}, {"id": "f5-9", "title": "Salmos post-exílicos (Bloque 2): Sal 120–126, 128–136, 138–141, 143–150", "ch": 28, "sub": "Cánticos de ascenso hacia Jerusalén y gran doxología final.", "ctx": false}, {"id": "f5-10", "title": "Malaquías 1–4", "ch": 4, "sub": "Último profeta del canon protestante: espera del mensajero del pacto.", "ctx": false}]}, {"id": "fase-6", "num": 6, "short": "400 Años [Ctx]", "title": "Fase 6: Los 400 Años de Silencio", "dates": "c. 430 – 4 a.C.", "empire": "Persia → Grecia → Roma", "context": "El puente histórico indispensable hacia el Nuevo Testamento. Explica el helenismo, la revuelta macabea, la fiesta de Janucá (Jn 10:22) y el surgimiento de fariseos y saduceos.", "items": [{"id": "f6-1", "title": "Eclesiástico (Sirácida) 1–25", "ch": 25, "sub": "Sabiduría judía clásica frente al avance de la cultura griega (c. 180 a.C.).", "ctx": true}, {"id": "f6-2", "title": "Eclesiástico (Sirácida) 26–51", "ch": 26, "sub": "Ética cotidiana y elogio de los padres de Israel.", "ctx": true}, {"id": "f6-3", "title": "1 Macabeos 1–16", "ch": 16, "sub": "Crónica histórica de la revuelta contra Antíoco IV y purificación del Templo.", "ctx": true}, {"id": "f6-4", "title": "2 Macabeos 1–15", "ch": 15, "sub": "Relato paralelo más teológico: martirio y esperanza en la resurrección.", "ctx": true}, {"id": "f6-5", "title": "Sabiduría 1–19", "ch": 19, "sub": "Escrito en Alejandría: puente filosófico clave para el lenguaje de Juan y Pablo.", "ctx": true}]}, {"id": "fase-7", "num": 7, "short": "Evangelios", "title": "Fase 7: Los 4 Evangelios (Armonía)", "dates": "c. 4 a.C. – 30/33 d.C.", "empire": "Imperio Romano (Judea)", "context": "Lucas sirve como chasis cronológico mientras ensamblamos los relatos paralelos y aportes únicos de Mateo (discursos del Reino), Marcos (acción rápida) y Juan (teología y viajes a Jerusalén).", "items": [{"id": "f7-1", "title": "Nacimiento e infancia: Lc 1–2 | Mt 1–2 | Jn 1:1–18", "ch": 4, "sub": "Único en Lc: pastores y Jesús a los 12 años · Mt: magos y huida a Egipto · Jn: el Verbo eterno.", "ctx": false}, {"id": "f7-2", "title": "Inicio del ministerio: Lc 3–4:13 | Mt 3–4:11 | Mc 1:1–13 | Jn 1:19–4:42", "ch": 8, "sub": "Bautismo y tentación · Único en Jn: bodas de Caná, Nicodemo y la mujer samaritana.", "ctx": false}, {"id": "f7-3", "title": "Galilea (Parte 1): Lc 4:14–6 | Mt 4:12–9 | Mc 1:14–3 | Jn 4:43–5", "ch": 12, "sub": "Llamado de los doce · Único en Mt: Sermón del Monte completo (Mt 5–7) · Jn: estanque de Betesda.", "ctx": false}, {"id": "f7-4", "title": "Galilea (Parte 2): Lc 7–9:50 | Mt 10–18 | Mc 4–9 | Jn 6", "ch": 20, "sub": "Parábolas, 5.000 alimentados y Transfiguración · Único en Jn: discurso del Pan de Vida.", "ctx": false}, {"id": "f7-5", "title": "Camino a Jerusalén: Lc 9:51–19:27 | Mt 19–20 | Mc 10 | Jn 7–11", "ch": 18, "sub": "Único en Lc: Buen Samaritano, Hijo Pródigo y Zaqueo · Único en Jn: Buen Pastor y Lázaro.", "ctx": false}, {"id": "f7-6", "title": "Semana de la Pasión: Lc 19:28–22 | Mt 21–26 | Mc 11–14 | Jn 12–17", "ch": 19, "sub": "Entrada triunfal y Última Cena · Único en Jn: lavamiento de pies y oración sacerdotal (Jn 17).", "ctx": false}, {"id": "f7-7", "title": "Cruz y Resurrección: Lc 23–24 | Mt 27–28 | Mc 15–16 | Jn 18–21", "ch": 8, "sub": "Único en Lc: camino a Emaús · Mt: Gran Comisión · Jn: restauración de Pedro junto al mar.", "ctx": false}]}, {"id": "fase-8", "num": 8, "short": "Iglesia", "title": "Fase 8: Iglesia Primitiva y Apocalipsis", "dates": "c. 30 – 95 d.C.", "empire": "Imperio Romano (Mediterráneo)", "context": "Hechos de los Apóstoles traza la expansión del Evangelio desde Jerusalén hasta Roma, intercalando las epístolas en el momento exacto en que fueron escritas.", "items": [{"id": "f8-1", "title": "Hechos 1–14 + Santiago + Gálatas", "ch": 25, "sub": "Pentecostés, conversión de Pablo, primer viaje misionero y primeras cartas.", "ctx": false}, {"id": "f8-2", "title": "Hechos 15–18 + 1 y 2 Tesalonicenses", "ch": 12, "sub": "Concilio de Jerusalén y segundo viaje (Filipos, Tesalónica, Atenas, Corinto).", "ctx": false}, {"id": "f8-3", "title": "Hechos 19–20 + 1 y 2 Corintios", "ch": 31, "sub": "Tercer viaje misionero en Éfeso y correspondencia pastoral a Corinto.", "ctx": false}, {"id": "f8-4", "title": "Romanos 1–16", "ch": 16, "sub": "Escrita desde Corinto al final de Hechos 20: la cumbre teológica de Pablo.", "ctx": false}, {"id": "f8-5", "title": "Hechos 21–28", "ch": 8, "sub": "Arresto de Pablo en Jerusalén, juicios, naufragio y llegada a Roma.", "ctx": false}, {"id": "f8-6", "title": "Efesios + Filipenses + Colosenses + Filemón", "ch": 15, "sub": "Las Epístolas de la Prisión: supremacía de Cristo y gozo en cadenas.", "ctx": false}, {"id": "f8-7", "title": "1 Timoteo + Tito + 1 y 2 Pedro + 2 Timoteo", "ch": 21, "sub": "Cartas pastorales y testamentos finales de Pedro y Pablo (c. 62–67 d.C.).", "ctx": false}, {"id": "f8-8", "title": "Hebreos + Judas", "ch": 14, "sub": "Cristo superior al Antiguo Pacto, antes de la caída de Jerusalén (70 d.C.).", "ctx": false}, {"id": "f8-9", "title": "1, 2 y 3 Juan + Apocalipsis 1–22", "ch": 29, "sub": "Escritos finales del apóstol Juan en Éfeso y revelación gloriosa en Patmos.", "ctx": false}]}];
+    const STORAGE_KEY = 'ruta_biblica_v1';
+
+    let state = {
+      checked: {},
+      notes: {},
+      dates: {},
+      showContext: true,
+      theme: 'dark',
+      openPhase: null
+    };
+
+    let openDetailId = null;
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      if (isNaN(mIdx) || isNaN(day) || !months[mIdx]) return iso;
+      return `${day} ${months[mIdx]}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            checked: parsed.checked || {},
+            notes: parsed.notes || {},
+            dates: parsed.dates || {},
+            showContext: typeof parsed.showContext === 'boolean' ? parsed.showContext : true,
+            theme: parsed.theme === 'light' ? 'light' : 'dark',
+            openPhase: parsed.openPhase || null
+          };
+        }
+      } catch (e) {
+        console.warn('No se pudo cargar el estado local:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        console.warn('No se pudo guardar el estado local:', e);
+        showToast('No se pudo guardar en el navegador (¿modo incógnito?)');
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Pure Canvas Confetti
+    const confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const colors = ['#4285f4', '#a8c7fa', '#9b72cb', '#d7aefb', '#81c995', '#fdd663', '#f28b82'];
+
+      function burst(big = false) {
+        const count = big ? 130 : 70;
+        const originX = window.innerWidth * 0.5;
+        const originY = window.innerHeight * 0.35;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (big ? 5 : 4) + Math.random() * (big ? 10 : 7);
+          particles.push({
+            x: originX + (Math.random() - 0.5) * 60,
+            y: originY + (Math.random() - 0.5) * 30,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (big ? 5.5 : 4),
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.008,
+            gravity: 0.22 + Math.random() * 0.08
+          });
+        }
+
+        if (!animId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= 0.985;
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > canvas.height + 20) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          animId = requestAnimationFrame(loop);
+        } else {
+          animId = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      return { burst };
+    })();
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const isDark = state.theme === 'dark';
+      document.getElementById('icon-sun').style.display = isDark ? 'block' : 'none';
+      document.getElementById('icon-moon').style.display = isDark ? 'none' : 'block';
+      document.getElementById('meta-theme-color').setAttribute('content', isDark ? '#131314' : '#ffffff');
+    }
+
+    function getVisiblePhases() {
+      return PHASES.map(p => ({
+        ...p,
+        items: p.items.filter(i => state.showContext || !i.ctx)
+      })).filter(p => p.items.length > 0);
+    }
+
+    function getStats(visiblePhases) {
+      let totalCh = 0;
+      let doneCh = 0;
+      let nextItem = null;
+      let nextPhase = null;
+
+      for (const p of visiblePhases) {
+        for (const item of p.items) {
+          totalCh += item.ch;
+          if (state.checked[item.id]) {
+            doneCh += item.ch;
+          } else if (!nextItem) {
+            nextItem = item;
+            nextPhase = p;
+          }
+        }
+      }
+
+      const pct = totalCh > 0 ? Math.round((doneCh / totalCh) * 100) : 0;
+      return { totalCh, doneCh, pct, nextItem, nextPhase };
+    }
+
+    function buildMetaPillsHtml(id) {
+      const d = state.dates[id] || {};
+      const hasNote = (state.notes[id] || '').trim().length > 0;
+      const pills = [];
+
+      if (d.start && d.end) {
+        pills.push(`<span class="meta-chip">📅 ${formatShortDate(d.start)} → ${formatShortDate(d.end)}</span>`);
+      } else if (d.start) {
+        pills.push(`<span class="meta-chip">📅 Inicio: ${formatShortDate(d.start)}</span>`);
+      } else if (d.end) {
+        pills.push(`<span class="meta-chip">📅 Fin: ${formatShortDate(d.end)}</span>`);
+      }
+
+      if (hasNote) {
+        pills.push(`<span class="meta-chip note-chip">📝 Nota guardada</span>`);
+      }
+
+      return pills.length ? `<div class="item-meta-pills" id="meta-pills-${id}">${pills.join('')}</div>` : `<div class="item-meta-pills" id="meta-pills-${id}" style="display:none"></div>`;
+    }
+
+    function refreshItemMetaUI(id) {
+      const container = document.getElementById('meta-pills-' + id);
+      const d = state.dates[id] || {};
+      const hasNote = (state.notes[id] || '').trim().length > 0;
+      const hasAny = !!(d.start || d.end || hasNote);
+
+      if (container) {
+        const pills = [];
+        if (d.start && d.end) {
+          pills.push(`<span class="meta-chip">📅 ${formatShortDate(d.start)} → ${formatShortDate(d.end)}</span>`);
+        } else if (d.start) {
+          pills.push(`<span class="meta-chip">📅 Inicio: ${formatShortDate(d.start)}</span>`);
+        } else if (d.end) {
+          pills.push(`<span class="meta-chip">📅 Fin: ${formatShortDate(d.end)}</span>`);
+        }
+        if (hasNote) {
+          pills.push(`<span class="meta-chip note-chip">📝 Nota guardada</span>`);
+        }
+        container.innerHTML = pills.join('');
+        container.style.display = pills.length ? 'flex' : 'none';
+      }
+
+      const trigger = document.querySelector(`[data-detail-btn="${id}"]`);
+      if (trigger) trigger.classList.toggle('has-data', hasAny);
+    }
+
+    function render() {
+      const visiblePhases = getVisiblePhases();
+      const { totalCh, doneCh, pct, nextItem, nextPhase } = getStats(visiblePhases);
+
+      const ctxBtn = document.getElementById('btn-toggle-ctx');
+      ctxBtn.classList.toggle('active-ctx', state.showContext);
+
+      if (!state.openPhase && nextPhase) {
+        state.openPhase = nextPhase.id;
+      }
+
+      // Progress ring
+      const circumference = 2 * Math.PI * 30;
+      const offset = circumference - (pct / 100) * circumference;
+      document.getElementById('ring-progress').style.strokeDashoffset = offset;
+      document.getElementById('ring-pct').textContent = pct + '%';
+      document.getElementById('hero-chapters').innerHTML =
+        `<strong>${doneCh.toLocaleString('es-ES')}</strong> / ${totalCh.toLocaleString('es-ES')} cap.`;
+
+      // Hero next reading
+      const kickerEl = document.getElementById('hero-kicker');
+      const titleEl = document.getElementById('hero-next-title');
+      const subEl = document.getElementById('hero-next-sub');
+      const btnsEl = document.getElementById('hero-btns');
+      const startTodayBtn = document.getElementById('btn-start-today');
+
+      if (nextItem && nextPhase) {
+        const nextDates = state.dates[nextItem.id] || {};
+        kickerEl.innerHTML = `
+          <span>Tu lectura actual</span>
+          <span class="pill-mini">${nextPhase.short}</span>
+          <span class="pill-mini">${nextItem.ch} cap.</span>
+          ${nextItem.ctx ? '<span class="pill-mini ctx">Contexto</span>' : ''}
+          ${nextDates.start ? `<span class="pill-mini date-pill">Inicio: ${formatShortDate(nextDates.start)}</span>` : ''}
+        `;
+        titleEl.textContent = nextItem.title;
+        subEl.textContent = nextItem.sub;
+        btnsEl.style.display = 'flex';
+
+        if (!nextDates.start) {
+          startTodayBtn.style.display = 'inline-flex';
+          startTodayBtn.onclick = () => {
+            if (!state.dates[nextItem.id]) state.dates[nextItem.id] = {};
+            state.dates[nextItem.id].start = getTodayISO();
+            saveState();
+            render();
+            showToast('Fecha de inicio guardada (hoy)');
+          };
+        } else {
+          startTodayBtn.style.display = 'none';
+        }
+
+        document.getElementById('btn-mark-next').onclick = () => {
+          toggleItem(nextItem.id);
+        };
+        document.getElementById('btn-jump-next').onclick = () => {
+          state.openPhase = nextPhase.id;
+          openDetailId = nextItem.id;
+          saveState();
+          render();
+          setTimeout(() => {
+            const target = document.getElementById('item-' + nextItem.id);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 60);
+        };
+      } else {
+        kickerEl.innerHTML = `<span class="pill-mini" style="background:var(--success-soft);color:var(--success)">¡Ruta completada!</span>`;
+        titleEl.textContent = 'Has terminado todo el recorrido bíblico';
+        subEl.textContent = 'Puedes repasar tus fechas y notas o reiniciar el plan cuando quieras.';
+        btnsEl.style.display = 'none';
+      }
+
+      // Timeline strip
+      const stripEl = document.getElementById('timeline-strip');
+      stripEl.innerHTML = visiblePhases.map(p => {
+        const doneCount = p.items.filter(i => state.checked[i.id]).length;
+        const isAllDone = doneCount === p.items.length;
+        const isCurrent = nextPhase && nextPhase.id === p.id;
+        return `
+          <button class="phase-chip ${isAllDone ? 'done' : isCurrent ? 'current' : ''}" data-phase="${p.id}">
+            <span class="chip-dot"></span>
+            <span>${p.num}. ${p.short}</span>
+          </button>
+        `;
+      }).join('');
+
+      stripEl.querySelectorAll('.phase-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.getAttribute('data-phase');
+          state.openPhase = pid;
+          saveState();
+          render();
+          setTimeout(() => {
+            const el = document.getElementById(pid);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 50);
+        });
+      });
+
+      // Phases list
+      const listEl = document.getElementById('phases-list');
+      listEl.innerHTML = visiblePhases.map(p => {
+        const doneCount = p.items.filter(i => state.checked[i.id]).length;
+        const isAllDone = doneCount === p.items.length;
+        const isOpen = state.openPhase === p.id;
+
+        const itemsHtml = p.items.map(item => {
+          const isChecked = !!state.checked[item.id];
+          const isNext = nextItem && nextItem.id === item.id;
+          const noteVal = state.notes[item.id] || '';
+          const d = state.dates[item.id] || {};
+          const hasData = noteVal.trim().length > 0 || !!d.start || !!d.end;
+          const isDetailOpen = openDetailId === item.id;
+
+          return `
+            <div class="reading-item ${isChecked ? 'checked' : ''} ${isNext ? 'is-next' : ''}" id="item-${item.id}">
+              <div class="item-row">
+                <button class="check-btn" data-toggle="${item.id}" aria-label="Marcar ${item.title}">
+                  ${isChecked ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+                </button>
+                <div class="item-content" data-toggle="${item.id}">
+                  <div class="item-title-line">
+                    <span class="item-title">${item.title}</span>
+                    <span class="ch-badge">${item.ch} cap.</span>
+                    ${item.ctx ? '<span class="pill-mini ctx">Contexto</span>' : ''}
+                  </div>
+                  <div class="item-sub">${item.sub}</div>
+                  ${buildMetaPillsHtml(item.id)}
+                </div>
+                <button class="note-trigger ${hasData ? 'has-data' : ''}" data-detail-btn="${item.id}" title="Fechas y comentarios" aria-label="Abrir fechas y comentarios">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
+              </div>
+              <div class="detail-box ${isDetailOpen ? 'open' : ''}" id="detail-box-${item.id}">
+                <div class="dates-grid">
+                  <div class="date-field">
+                    <div class="date-label-row">
+                      <label for="start-${item.id}">Fecha de inicio</label>
+                      <button type="button" class="today-link" data-set-today="start" data-item-id="${item.id}">Hoy</button>
+                    </div>
+                    <input type="date" class="date-input" id="start-${item.id}" data-date-type="start" data-item-id="${item.id}" value="${d.start || ''}" />
+                  </div>
+                  <div class="date-field">
+                    <div class="date-label-row">
+                      <label for="end-${item.id}">Fecha de fin</label>
+                      <button type="button" class="today-link" data-set-today="end" data-item-id="${item.id}">Hoy</button>
+                    </div>
+                    <input type="date" class="date-input" id="end-${item.id}" data-date-type="end" data-item-id="${item.id}" value="${d.end || ''}" />
+                  </div>
+                </div>
+                <label class="note-label" for="note-${item.id}">Comentarios y versículos clave</label>
+                <textarea class="note-textarea" id="note-${item.id}" data-note-input="${item.id}" placeholder="Escribe tus notas o versículos favoritos de este bloque...">${escapeHtml(noteVal)}</textarea>
+                <div class="note-actions">
+                  <span class="save-status ${noteVal.trim() ? 'saved' : ''}" id="save-status-${item.id}">${noteVal.trim() ? 'Guardado ✓' : 'Escribe para guardar'}</span>
+                  <button type="button" class="btn-primary sm" data-save-note="${item.id}">Guardar comentario</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="phase-card ${isOpen ? 'open' : ''} ${isAllDone ? 'all-done' : ''}" id="${p.id}">
+            <button class="phase-header" data-accordion="${p.id}" aria-expanded="${isOpen}">
+              <div class="phase-header-left">
+                <div class="phase-num">${isAllDone ? '✓' : p.num}</div>
+                <div class="phase-titles">
+                  <h3 class="phase-title">${p.title}</h3>
+                  <div class="phase-meta">
+                    <span>${p.dates}</span>
+                    <span>·</span>
+                    <span>${p.empire}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="phase-header-right">
+                <span class="phase-count">${doneCount}/${p.items.length}</span>
+                <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </button>
+            <div class="phase-body">
+              <div class="context-capsule">
+                <div class="context-capsule-top">
+                  <span class="empire-badge">Contexto · ${p.empire}</span>
+                  <span>${p.dates}</span>
+                </div>
+                <div>${p.context}</div>
+              </div>
+              <div class="items-wrap">${itemsHtml}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Accordion listeners
+      listEl.querySelectorAll('[data-accordion]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.getAttribute('data-accordion');
+          state.openPhase = state.openPhase === pid ? null : pid;
+          saveState();
+          render();
+        });
+      });
+
+      // Check listeners
+      listEl.querySelectorAll('[data-toggle]').forEach(el => {
+        el.addEventListener('click', () => {
+          toggleItem(el.getAttribute('data-toggle'));
+        });
+      });
+
+      // Open/close details drawer
+      listEl.querySelectorAll('[data-detail-btn]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-detail-btn');
+          const box = document.getElementById('detail-box-' + id);
+          const willOpen = !box.classList.contains('open');
+          document.querySelectorAll('.detail-box.open').forEach(b => b.classList.remove('open'));
+          if (willOpen) {
+            box.classList.add('open');
+            openDetailId = id;
+          } else {
+            openDetailId = null;
+          }
+        });
+      });
+
+      // Date inputs (live save without destroying DOM)
+      listEl.querySelectorAll('[data-date-type]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const id = inp.getAttribute('data-item-id');
+          const type = inp.getAttribute('data-date-type');
+          setDateValue(id, type, inp.value);
+        });
+      });
+
+      // Quick "Hoy" date buttons
+      listEl.querySelectorAll('[data-set-today]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-item-id');
+          const type = btn.getAttribute('data-set-today');
+          const today = getTodayISO();
+          const inputEl = document.getElementById(`${type}-${id}`);
+          if (inputEl) inputEl.value = today;
+          setDateValue(id, type, today);
+          showToast(type === 'start' ? 'Inicio marcado hoy' : 'Fin marcado hoy');
+        });
+      });
+
+      // Note auto-save on input + explicit Save button
+      listEl.querySelectorAll('[data-note-input]').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const id = ta.getAttribute('data-note-input');
+          saveNoteValue(id, ta.value, false);
+        });
+      });
+
+      listEl.querySelectorAll('[data-save-note]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-save-note');
+          const ta = document.getElementById('note-' + id);
+          if (ta) {
+            saveNoteValue(id, ta.value, true);
+          }
+        });
+      });
+    }
+
+    function setDateValue(id, type, val) {
+      if (!state.dates[id]) state.dates[id] = {};
+      if (val) {
+        state.dates[id][type] = val;
+      } else {
+        delete state.dates[id][type];
+      }
+      if (!state.dates[id].start && !state.dates[id].end) {
+        delete state.dates[id];
+      }
+      saveState();
+      refreshItemMetaUI(id);
+    }
+
+    function saveNoteValue(id, val, explicit) {
+      const trimmed = val.trim();
+      if (trimmed) {
+        state.notes[id] = val;
+      } else {
+        delete state.notes[id];
+      }
+      const ok = saveState();
+      refreshItemMetaUI(id);
+
+      const statusEl = document.getElementById('save-status-' + id);
+      if (statusEl) {
+        if (!ok) {
+          statusEl.textContent = 'Error al guardar';
+          statusEl.className = 'save-status';
+        } else if (trimmed) {
+          statusEl.textContent = explicit ? 'Comentario guardado ✓' : 'Guardado automáticamente ✓';
+          statusEl.className = 'save-status saved';
+        } else {
+          statusEl.textContent = 'Comentario vacío';
+          statusEl.className = 'save-status';
+        }
+      }
+      if (explicit && ok) {
+        showToast(trimmed ? 'Comentario guardado ✓' : 'Comentario eliminado');
+      }
+    }
+
+    function toggleItem(id) {
+      const wasChecked = !!state.checked[id];
+      if (wasChecked) {
+        delete state.checked[id];
+      } else {
+        state.checked[id] = true;
+        // Auto-set end date to today if not already set
+        if (!state.dates[id]) state.dates[id] = {};
+        if (!state.dates[id].end) {
+          state.dates[id].end = getTodayISO();
+        }
+      }
+
+      saveState();
+
+      // Check if completing this item also completes its entire phase
+      let completedPhase = false;
+      if (!wasChecked) {
+        const visiblePhases = getVisiblePhases();
+        const phase = visiblePhases.find(p => p.items.some(i => i.id === id));
+        if (phase && phase.items.every(i => state.checked[i.id])) {
+          completedPhase = true;
+        }
+      }
+
+      render();
+
+      if (!wasChecked) {
+        confetti.burst(completedPhase);
+        showToast(completedPhase ? '¡Fase completada! 🎉' : '¡Bloque terminado! 🎉');
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Export / Import helpers (backwards compatible + includes dates)
+    function encodeBackup() {
+      const payload = {
+        c: Object.keys(state.checked),
+        n: state.notes,
+        d: state.dates,
+        x: state.showContext
+      };
+      const jsonStr = JSON.stringify(payload);
+      return btoa(unescape(encodeURIComponent(jsonStr)));
+    }
+
+    function decodeBackup(code) {
+      const jsonStr = decodeURIComponent(escape(atob(code.trim())));
+      const payload = JSON.parse(jsonStr);
+      const checked = {};
+      if (Array.isArray(payload.c)) {
+        payload.c.forEach(id => checked[id] = true);
+      }
+      state.checked = checked;
+      state.notes = payload.n && typeof payload.n === 'object' ? payload.n : {};
+      state.dates = payload.d && typeof payload.d === 'object' ? payload.d : {};
+      if (typeof payload.x === 'boolean') state.showContext = payload.x;
+      saveState();
+      render();
+    }
+
+    // Top bar & Modal Events
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    document.getElementById('btn-toggle-ctx').addEventListener('click', () => {
+      state.showContext = !state.showContext;
+      saveState();
+      render();
+      showToast(state.showContext ? 'Mostrando libros de contexto' : 'Solo canon protestante (66 libros)');
+    });
+
+    const modal = document.getElementById('sync-modal');
+    const syncTextarea = document.getElementById('sync-textarea');
+
+    document.getElementById('btn-sync').addEventListener('click', () => {
+      syncTextarea.value = encodeBackup();
+      modal.classList.add('open');
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', async () => {
+      const code = encodeBackup();
+      syncTextarea.value = code;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('Código copiado al portapapeles');
+      } catch {
+        syncTextarea.select();
+        document.execCommand('copy');
+        showToast('Código seleccionado y copiado');
+      }
+    });
+
+    document.getElementById('btn-import-code').addEventListener('click', () => {
+      try {
+        decodeBackup(syncTextarea.value);
+        modal.classList.remove('open');
+        showToast('¡Progreso restaurado con éxito!');
+      } catch {
+        showToast('Código inválido. Revisa que esté completo.');
+      }
+    });
+
+    document.getElementById('btn-download-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ruta-biblica-respaldo.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Archivo de respaldo descargado');
+    });
+
+    let resetArmed = false;
+    document.getElementById('btn-reset-all').addEventListener('click', (e) => {
+      if (!resetArmed) {
+        resetArmed = true;
+        e.target.textContent = '¿Seguro? Toca otra vez para borrar';
+        setTimeout(() => {
+          resetArmed = false;
+          e.target.textContent = 'Reiniciar todo el progreso';
+        }, 4000);
+        return;
+      }
+      state.checked = {};
+      state.notes = {};
+      state.dates = {};
+      state.openPhase = 'fase-1';
+      openDetailId = null;
+      saveState();
+      render();
+      modal.classList.remove('open');
+      resetArmed = false;
+      e.target.textContent = 'Reiniciar todo el progreso';
+      showToast('Progreso reiniciado');
+    });
+
+    // Init
+    loadState();
+    applyTheme();
+    render();
+  </script>
+</body>
+</html>
