@@ -39,6 +39,7 @@
       --radius-sm: 12px;
       --radius-pill: 999px;
       --transition: 0.22s cubic-bezier(0.2, 0, 0, 1);
+      color-scheme: dark;
     }
 
     [data-theme="light"] {
@@ -61,6 +62,7 @@
       --danger: #d93025;
       --gradient: linear-gradient(135deg, #1a73e8 0%, #8430ce 100%);
       --shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+      color-scheme: light;
     }
 
     * {
@@ -81,6 +83,16 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       transition: background-color var(--transition), color var(--transition);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 300;
     }
 
     .app-shell {
@@ -280,6 +292,13 @@
       color: var(--ctx-text);
     }
 
+    .pill-mini.date-pill {
+      background: var(--bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
     .hero-next-title {
       font-size: 17px;
       font-weight: 600;
@@ -318,6 +337,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .btn-primary {
@@ -334,6 +354,11 @@
       align-items: center;
       gap: 6px;
       transition: opacity var(--transition), transform 0.12s ease;
+    }
+
+    .btn-primary.sm {
+      padding: 7px 14px;
+      font-size: 12.5px;
     }
 
     .btn-primary:hover {
@@ -354,7 +379,15 @@
       font-weight: 500;
       font-family: inherit;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       transition: background var(--transition), color var(--transition);
+    }
+
+    .btn-ghost.sm {
+      padding: 6px 11px;
+      font-size: 12px;
     }
 
     .btn-ghost:hover {
@@ -672,12 +705,37 @@
       color: var(--text-muted);
     }
 
+    .item-meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .meta-chip.note-chip {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+
     .note-trigger {
       background: transparent;
       border: none;
       color: var(--text-muted);
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       display: grid;
       place-items: center;
@@ -691,25 +749,88 @@
       color: var(--text);
     }
 
-    .note-trigger.has-note {
+    .note-trigger.has-data {
       color: var(--accent);
       background: var(--accent-soft);
     }
 
-    .note-box {
+    /* Expandable Details Drawer (Dates + Notes) */
+    .detail-box {
       display: none;
-      margin-top: 10px;
-      padding-left: 34px;
+      margin-top: 12px;
+      padding: 12px;
+      margin-left: 34px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
     }
 
-    .note-box.open {
+    .detail-box.open {
       display: block;
+    }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .date-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .date-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .today-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+    }
+
+    .date-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .date-input:focus {
+      border-color: var(--accent);
+    }
+
+    .note-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
     }
 
     .note-textarea {
       width: 100%;
-      min-height: 68px;
-      background: var(--bg);
+      min-height: 76px;
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
@@ -724,6 +845,28 @@
 
     .note-textarea:focus {
       border-color: var(--accent);
+    }
+
+    .note-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .save-status {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      transition: color var(--transition);
+    }
+
+    .save-status.saved {
+      color: var(--success);
+    }
+
+    .save-status.dirty {
+      color: var(--accent);
     }
 
     /* Modal */
@@ -847,11 +990,14 @@
       .verse-text { font-size: 17px; }
       .hero-top { gap: 14px; }
       .hero-next-title { font-size: 15.5px; }
-      .icon-btn span.hide-xs { display: none; }
+      .detail-box { margin-left: 0; }
+      .dates-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
   <div class="app-shell">
     <!-- Top Bar -->
     <header class="topbar">
@@ -909,6 +1055,7 @@
       <div class="hero-footer">
         <div class="hero-chapters" id="hero-chapters"><strong>0</strong> / 1,326 cap.</div>
         <div class="hero-btns" id="hero-btns">
+          <button class="btn-ghost" id="btn-start-today" style="display:none">Empecé hoy</button>
           <button class="btn-ghost" id="btn-jump-next">Ver en lista</button>
           <button class="btn-primary" id="btn-mark-next">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
@@ -924,7 +1071,7 @@
     <!-- Phases List -->
     <main class="phases-list" id="phases-list"></main>
 
-    <p class="footer-note">Progreso guardado automáticamente en este dispositivo · Sin distracciones</p>
+    <p class="footer-note">Progreso, fechas y notas guardados en este dispositivo · Sin distracciones</p>
   </div>
 
   <!-- Sync / Backup Modal -->
@@ -936,7 +1083,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
-      <p class="modal-desc">Copia este código para llevar tu avance y notas a otro dispositivo, o pega un código previo aquí abajo.</p>
+      <p class="modal-desc">Copia este código para llevar tu avance, fechas y notas a otro dispositivo, o pega un código previo aquí abajo.</p>
       <textarea class="sync-code" id="sync-textarea" spellcheck="false" placeholder="Pega aquí tu código de respaldo..."></textarea>
       <div class="modal-actions">
         <button class="btn-primary" id="btn-copy-code">Copiar código</button>
@@ -957,10 +1104,32 @@
     let state = {
       checked: {},
       notes: {},
+      dates: {},
       showContext: true,
       theme: 'dark',
       openPhase: null
     };
+
+    let openDetailId = null;
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return '';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      if (isNaN(mIdx) || isNaN(day) || !months[mIdx]) return iso;
+      return `${day} ${months[mIdx]}`;
+    }
 
     function loadState() {
       try {
@@ -970,6 +1139,7 @@
           state = {
             checked: parsed.checked || {},
             notes: parsed.notes || {},
+            dates: parsed.dates || {},
             showContext: typeof parsed.showContext === 'boolean' ? parsed.showContext : true,
             theme: parsed.theme === 'light' ? 'light' : 'dark',
             openPhase: parsed.openPhase || null
@@ -983,8 +1153,11 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
       } catch (e) {
         console.warn('No se pudo guardar el estado local:', e);
+        showToast('No se pudo guardar en el navegador (¿modo incógnito?)');
+        return false;
       }
     }
 
@@ -995,6 +1168,85 @@
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
+
+    // Pure Canvas Confetti
+    const confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let animId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const colors = ['#4285f4', '#a8c7fa', '#9b72cb', '#d7aefb', '#81c995', '#fdd663', '#f28b82'];
+
+      function burst(big = false) {
+        const count = big ? 130 : 70;
+        const originX = window.innerWidth * 0.5;
+        const originY = window.innerHeight * 0.35;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (big ? 5 : 4) + Math.random() * (big ? 10 : 7);
+          particles.push({
+            x: originX + (Math.random() - 0.5) * 60,
+            y: originY + (Math.random() - 0.5) * 30,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (big ? 5.5 : 4),
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.008,
+            gravity: 0.22 + Math.random() * 0.08
+          });
+        }
+
+        if (!animId) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= 0.985;
+          p.vy += p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0 || p.y > canvas.height + 20) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          animId = requestAnimationFrame(loop);
+        } else {
+          animId = null;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      return { burst };
+    })();
 
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -1033,15 +1285,59 @@
       return { totalCh, doneCh, pct, nextItem, nextPhase };
     }
 
+    function buildMetaPillsHtml(id) {
+      const d = state.dates[id] || {};
+      const hasNote = (state.notes[id] || '').trim().length > 0;
+      const pills = [];
+
+      if (d.start && d.end) {
+        pills.push(`<span class="meta-chip">📅 ${formatShortDate(d.start)} → ${formatShortDate(d.end)}</span>`);
+      } else if (d.start) {
+        pills.push(`<span class="meta-chip">📅 Inicio: ${formatShortDate(d.start)}</span>`);
+      } else if (d.end) {
+        pills.push(`<span class="meta-chip">📅 Fin: ${formatShortDate(d.end)}</span>`);
+      }
+
+      if (hasNote) {
+        pills.push(`<span class="meta-chip note-chip">📝 Nota guardada</span>`);
+      }
+
+      return pills.length ? `<div class="item-meta-pills" id="meta-pills-${id}">${pills.join('')}</div>` : `<div class="item-meta-pills" id="meta-pills-${id}" style="display:none"></div>`;
+    }
+
+    function refreshItemMetaUI(id) {
+      const container = document.getElementById('meta-pills-' + id);
+      const d = state.dates[id] || {};
+      const hasNote = (state.notes[id] || '').trim().length > 0;
+      const hasAny = !!(d.start || d.end || hasNote);
+
+      if (container) {
+        const pills = [];
+        if (d.start && d.end) {
+          pills.push(`<span class="meta-chip">📅 ${formatShortDate(d.start)} → ${formatShortDate(d.end)}</span>`);
+        } else if (d.start) {
+          pills.push(`<span class="meta-chip">📅 Inicio: ${formatShortDate(d.start)}</span>`);
+        } else if (d.end) {
+          pills.push(`<span class="meta-chip">📅 Fin: ${formatShortDate(d.end)}</span>`);
+        }
+        if (hasNote) {
+          pills.push(`<span class="meta-chip note-chip">📝 Nota guardada</span>`);
+        }
+        container.innerHTML = pills.join('');
+        container.style.display = pills.length ? 'flex' : 'none';
+      }
+
+      const trigger = document.querySelector(`[data-detail-btn="${id}"]`);
+      if (trigger) trigger.classList.toggle('has-data', hasAny);
+    }
+
     function render() {
       const visiblePhases = getVisiblePhases();
       const { totalCh, doneCh, pct, nextItem, nextPhase } = getStats(visiblePhases);
 
-      // Context toggle button state
       const ctxBtn = document.getElementById('btn-toggle-ctx');
       ctxBtn.classList.toggle('active-ctx', state.showContext);
 
-      // Auto-open current phase on first load
       if (!state.openPhase && nextPhase) {
         state.openPhase = nextPhase.id;
       }
@@ -1059,23 +1355,40 @@
       const titleEl = document.getElementById('hero-next-title');
       const subEl = document.getElementById('hero-next-sub');
       const btnsEl = document.getElementById('hero-btns');
+      const startTodayBtn = document.getElementById('btn-start-today');
 
       if (nextItem && nextPhase) {
+        const nextDates = state.dates[nextItem.id] || {};
         kickerEl.innerHTML = `
           <span>Tu lectura actual</span>
           <span class="pill-mini">${nextPhase.short}</span>
           <span class="pill-mini">${nextItem.ch} cap.</span>
           ${nextItem.ctx ? '<span class="pill-mini ctx">Contexto</span>' : ''}
+          ${nextDates.start ? `<span class="pill-mini date-pill">Inicio: ${formatShortDate(nextDates.start)}</span>` : ''}
         `;
         titleEl.textContent = nextItem.title;
         subEl.textContent = nextItem.sub;
         btnsEl.style.display = 'flex';
+
+        if (!nextDates.start) {
+          startTodayBtn.style.display = 'inline-flex';
+          startTodayBtn.onclick = () => {
+            if (!state.dates[nextItem.id]) state.dates[nextItem.id] = {};
+            state.dates[nextItem.id].start = getTodayISO();
+            saveState();
+            render();
+            showToast('Fecha de inicio guardada (hoy)');
+          };
+        } else {
+          startTodayBtn.style.display = 'none';
+        }
+
         document.getElementById('btn-mark-next').onclick = () => {
           toggleItem(nextItem.id);
-          showToast('¡Bloque completado!');
         };
         document.getElementById('btn-jump-next').onclick = () => {
           state.openPhase = nextPhase.id;
+          openDetailId = nextItem.id;
           saveState();
           render();
           setTimeout(() => {
@@ -1086,7 +1399,7 @@
       } else {
         kickerEl.innerHTML = `<span class="pill-mini" style="background:var(--success-soft);color:var(--success)">¡Ruta completada!</span>`;
         titleEl.textContent = 'Has terminado todo el recorrido bíblico';
-        subEl.textContent = 'Puedes repasar tus notas o reiniciar el plan cuando quieras.';
+        subEl.textContent = 'Puedes repasar tus fechas y notas o reiniciar el plan cuando quieras.';
         btnsEl.style.display = 'none';
       }
 
@@ -1128,7 +1441,9 @@
           const isChecked = !!state.checked[item.id];
           const isNext = nextItem && nextItem.id === item.id;
           const noteVal = state.notes[item.id] || '';
-          const hasNote = noteVal.trim().length > 0;
+          const d = state.dates[item.id] || {};
+          const hasData = noteVal.trim().length > 0 || !!d.start || !!d.end;
+          const isDetailOpen = openDetailId === item.id;
 
           return `
             <div class="reading-item ${isChecked ? 'checked' : ''} ${isNext ? 'is-next' : ''}" id="item-${item.id}">
@@ -1143,13 +1458,35 @@
                     ${item.ctx ? '<span class="pill-mini ctx">Contexto</span>' : ''}
                   </div>
                   <div class="item-sub">${item.sub}</div>
+                  ${buildMetaPillsHtml(item.id)}
                 </div>
-                <button class="note-trigger ${hasNote ? 'has-note' : ''}" data-note-btn="${item.id}" title="Nota rápida" aria-label="Abrir nota">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <button class="note-trigger ${hasData ? 'has-data' : ''}" data-detail-btn="${item.id}" title="Fechas y comentarios" aria-label="Abrir fechas y comentarios">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </button>
               </div>
-              <div class="note-box" id="note-box-${item.id}">
-                <textarea class="note-textarea" data-note-input="${item.id}" placeholder="Anota un versículo, idea o pregunta de este bloque...">${escapeHtml(noteVal)}</textarea>
+              <div class="detail-box ${isDetailOpen ? 'open' : ''}" id="detail-box-${item.id}">
+                <div class="dates-grid">
+                  <div class="date-field">
+                    <div class="date-label-row">
+                      <label for="start-${item.id}">Fecha de inicio</label>
+                      <button type="button" class="today-link" data-set-today="start" data-item-id="${item.id}">Hoy</button>
+                    </div>
+                    <input type="date" class="date-input" id="start-${item.id}" data-date-type="start" data-item-id="${item.id}" value="${d.start || ''}" />
+                  </div>
+                  <div class="date-field">
+                    <div class="date-label-row">
+                      <label for="end-${item.id}">Fecha de fin</label>
+                      <button type="button" class="today-link" data-set-today="end" data-item-id="${item.id}">Hoy</button>
+                    </div>
+                    <input type="date" class="date-input" id="end-${item.id}" data-date-type="end" data-item-id="${item.id}" value="${d.end || ''}" />
+                  </div>
+                </div>
+                <label class="note-label" for="note-${item.id}">Comentarios y versículos clave</label>
+                <textarea class="note-textarea" id="note-${item.id}" data-note-input="${item.id}" placeholder="Escribe tus notas o versículos favoritos de este bloque...">${escapeHtml(noteVal)}</textarea>
+                <div class="note-actions">
+                  <span class="save-status ${noteVal.trim() ? 'saved' : ''}" id="save-status-${item.id}">${noteVal.trim() ? 'Guardado ✓' : 'Escribe para guardar'}</span>
+                  <button type="button" class="btn-primary sm" data-save-note="${item.id}">Guardar comentario</button>
+                </div>
               </div>
             </div>
           `;
@@ -1188,7 +1525,7 @@
         `;
       }).join('');
 
-      // Attach listeners
+      // Accordion listeners
       listEl.querySelectorAll('[data-accordion]').forEach(btn => {
         btn.addEventListener('click', () => {
           const pid = btn.getAttribute('data-accordion');
@@ -1198,48 +1535,146 @@
         });
       });
 
+      // Check listeners
       listEl.querySelectorAll('[data-toggle]').forEach(el => {
         el.addEventListener('click', () => {
           toggleItem(el.getAttribute('data-toggle'));
         });
       });
 
-      listEl.querySelectorAll('[data-note-btn]').forEach(btn => {
+      // Open/close details drawer
+      listEl.querySelectorAll('[data-detail-btn]').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const id = btn.getAttribute('data-note-btn');
-          const box = document.getElementById('note-box-' + id);
-          box.classList.toggle('open');
-          if (box.classList.contains('open')) {
-            box.querySelector('textarea').focus();
+          const id = btn.getAttribute('data-detail-btn');
+          const box = document.getElementById('detail-box-' + id);
+          const willOpen = !box.classList.contains('open');
+          document.querySelectorAll('.detail-box.open').forEach(b => b.classList.remove('open'));
+          if (willOpen) {
+            box.classList.add('open');
+            openDetailId = id;
+          } else {
+            openDetailId = null;
           }
         });
       });
 
+      // Date inputs (live save without destroying DOM)
+      listEl.querySelectorAll('[data-date-type]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const id = inp.getAttribute('data-item-id');
+          const type = inp.getAttribute('data-date-type');
+          setDateValue(id, type, inp.value);
+        });
+      });
+
+      // Quick "Hoy" date buttons
+      listEl.querySelectorAll('[data-set-today]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-item-id');
+          const type = btn.getAttribute('data-set-today');
+          const today = getTodayISO();
+          const inputEl = document.getElementById(`${type}-${id}`);
+          if (inputEl) inputEl.value = today;
+          setDateValue(id, type, today);
+          showToast(type === 'start' ? 'Inicio marcado hoy' : 'Fin marcado hoy');
+        });
+      });
+
+      // Note auto-save on input + explicit Save button
       listEl.querySelectorAll('[data-note-input]').forEach(ta => {
         ta.addEventListener('input', () => {
           const id = ta.getAttribute('data-note-input');
-          const val = ta.value;
-          if (val.trim()) {
-            state.notes[id] = val;
-          } else {
-            delete state.notes[id];
+          saveNoteValue(id, ta.value, false);
+        });
+      });
+
+      listEl.querySelectorAll('[data-save-note]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-save-note');
+          const ta = document.getElementById('note-' + id);
+          if (ta) {
+            saveNoteValue(id, ta.value, true);
           }
-          saveState();
-          const trigger = document.querySelector(`[data-note-btn="${id}"]`);
-          if (trigger) trigger.classList.toggle('has-note', val.trim().length > 0);
         });
       });
     }
 
+    function setDateValue(id, type, val) {
+      if (!state.dates[id]) state.dates[id] = {};
+      if (val) {
+        state.dates[id][type] = val;
+      } else {
+        delete state.dates[id][type];
+      }
+      if (!state.dates[id].start && !state.dates[id].end) {
+        delete state.dates[id];
+      }
+      saveState();
+      refreshItemMetaUI(id);
+    }
+
+    function saveNoteValue(id, val, explicit) {
+      const trimmed = val.trim();
+      if (trimmed) {
+        state.notes[id] = val;
+      } else {
+        delete state.notes[id];
+      }
+      const ok = saveState();
+      refreshItemMetaUI(id);
+
+      const statusEl = document.getElementById('save-status-' + id);
+      if (statusEl) {
+        if (!ok) {
+          statusEl.textContent = 'Error al guardar';
+          statusEl.className = 'save-status';
+        } else if (trimmed) {
+          statusEl.textContent = explicit ? 'Comentario guardado ✓' : 'Guardado automáticamente ✓';
+          statusEl.className = 'save-status saved';
+        } else {
+          statusEl.textContent = 'Comentario vacío';
+          statusEl.className = 'save-status';
+        }
+      }
+      if (explicit && ok) {
+        showToast(trimmed ? 'Comentario guardado ✓' : 'Comentario eliminado');
+      }
+    }
+
     function toggleItem(id) {
-      if (state.checked[id]) {
+      const wasChecked = !!state.checked[id];
+      if (wasChecked) {
         delete state.checked[id];
       } else {
         state.checked[id] = true;
+        // Auto-set end date to today if not already set
+        if (!state.dates[id]) state.dates[id] = {};
+        if (!state.dates[id].end) {
+          state.dates[id].end = getTodayISO();
+        }
       }
+
       saveState();
+
+      // Check if completing this item also completes its entire phase
+      let completedPhase = false;
+      if (!wasChecked) {
+        const visiblePhases = getVisiblePhases();
+        const phase = visiblePhases.find(p => p.items.some(i => i.id === id));
+        if (phase && phase.items.every(i => state.checked[i.id])) {
+          completedPhase = true;
+        }
+      }
+
       render();
+
+      if (!wasChecked) {
+        confetti.burst(completedPhase);
+        showToast(completedPhase ? '¡Fase completada! 🎉' : '¡Bloque terminado! 🎉');
+      }
     }
 
     function escapeHtml(str) {
@@ -1250,11 +1685,12 @@
         .replace(/"/g, '&quot;');
     }
 
-    // Export / Import helpers
+    // Export / Import helpers (backwards compatible + includes dates)
     function encodeBackup() {
       const payload = {
         c: Object.keys(state.checked),
         n: state.notes,
+        d: state.dates,
         x: state.showContext
       };
       const jsonStr = JSON.stringify(payload);
@@ -1270,6 +1706,7 @@
       }
       state.checked = checked;
       state.notes = payload.n && typeof payload.n === 'object' ? payload.n : {};
+      state.dates = payload.d && typeof payload.d === 'object' ? payload.d : {};
       if (typeof payload.x === 'boolean') state.showContext = payload.x;
       saveState();
       render();
@@ -1352,7 +1789,9 @@
       }
       state.checked = {};
       state.notes = {};
+      state.dates = {};
       state.openPhase = 'fase-1';
+      openDetailId = null;
       saveState();
       render();
       modal.classList.remove('open');
